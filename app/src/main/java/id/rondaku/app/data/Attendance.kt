@@ -55,11 +55,25 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
 }
 
 @Database(
-    entities = [Attendance::class, Member::class],
-    version = 2,
+    entities = [Attendance::class, Member::class, FaceProfile::class],
+    version = 3,
     exportSchema = false
 )
 abstract class RondakuDatabase : RoomDatabase() {
     abstract fun attendanceDao(): AttendanceDao
     abstract fun memberDao(): MemberDao
+    abstract fun faceProfileDao(): FaceProfileDao
+}
+
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS face_profiles (
+                memberId TEXT NOT NULL PRIMARY KEY,
+                faceData TEXT NOT NULL,
+                enrolledAt INTEGER NOT NULL
+            )
+        """.trimIndent())
+    }
 }

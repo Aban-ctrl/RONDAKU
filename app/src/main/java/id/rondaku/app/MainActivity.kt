@@ -35,6 +35,7 @@ import androidx.room.Room
 import id.rondaku.app.data.Attendance
 import id.rondaku.app.data.RondakuDatabase
 import id.rondaku.app.data.MIGRATION_1_2
+import id.rondaku.app.data.MIGRATION_2_3
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -53,7 +54,7 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             RondakuDatabase::class.java,
             "rondaku.db"
-        ).addMigrations(MIGRATION_1_2).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
 
         setContent { RondakuApp(db) }
     }
