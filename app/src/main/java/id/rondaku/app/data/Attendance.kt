@@ -7,6 +7,8 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Entity(tableName = "attendance")
 data class Attendance(
@@ -37,7 +39,27 @@ interface AttendanceDao {
     suspend fun markSynced(id: String)
 }
 
-@Database(entities = [Attendance::class], version = 1, exportSchema = false)
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS members (
+                memberId TEXT NOT NULL PRIMARY KEY,
+                name TEXT NOT NULL,
+                groupName TEXT NOT NULL,
+                address TEXT NOT NULL,
+                isActive INTEGER NOT NULL,
+                createdAt INTEGER NOT NULL
+            )
+        """.trimIndent())
+    }
+}
+
+@Database(
+    entities = [Attendance::class, Member::class],
+    version = 2,
+    exportSchema = false
+)
 abstract class RondakuDatabase : RoomDatabase() {
     abstract fun attendanceDao(): AttendanceDao
+    abstract fun memberDao(): MemberDao
 }

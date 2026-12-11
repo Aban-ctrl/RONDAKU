@@ -34,14 +34,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.room.Room
 import id.rondaku.app.data.Attendance
 import id.rondaku.app.data.RondakuDatabase
+import id.rondaku.app.data.MIGRATION_1_2
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val Navy = Color(0xFF101C33)
-private val Gold = Color(0xFFD6B45A)
-private val Paper = Color(0xFFF4F6FA)
+val Navy = Color(0xFF101C33)
+val Gold = Color(0xFFD6B45A)
+val Paper = Color(0xFFF4F6FA)
 
 class MainActivity : ComponentActivity() {
     private lateinit var db: RondakuDatabase
@@ -52,7 +53,7 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             RondakuDatabase::class.java,
             "rondaku.db"
-        ).build()
+        ).addMigrations(MIGRATION_1_2).build()
 
         setContent { RondakuApp(db) }
     }
@@ -154,6 +155,7 @@ fun RondakuApp(db: RondakuDatabase) {
                     "Rekap" -> RecordsScreen(Modifier.padding(padding), records)
                     else -> AdminScreen(
                         Modifier.padding(padding),
+                        db = db,
                         onRefresh = { refresh() }
                     )
                 }
@@ -504,43 +506,3 @@ fun RecordsScreen(modifier: Modifier, records: List<Attendance>) {
     }
 }
 
-@Composable
-fun AdminScreen(modifier: Modifier, onRefresh: () -> Unit) {
-    Column(
-        modifier.fillMaxSize().padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            "Panel Admin",
-            fontSize = 23.sp,
-            fontWeight = FontWeight.Bold,
-            color = Navy
-        )
-        Text(
-            "Akun admin tunggal akan mengelola anggota, foto pendaftaran, jadwal Pamuda/Patua, dan rekap.",
-            color = Color.DarkGray
-        )
-
-        Button(
-            onClick = onRefresh,
-            colors = ButtonDefaults.buttonColors(containerColor = Navy)
-        ) {
-            Text("Perbarui rekap")
-        }
-
-        Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Column(Modifier.padding(16.dp)) {
-                Text(
-                    "Status sinkronisasi",
-                    color = Navy,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    "Database lokal sudah disiapkan. Server pusat dan sinkronisasi otomatis perlu dikonfigurasi.",
-                    color = Color.Gray,
-                    fontSize = 13.sp
-                )
-            }
-        }
-    }
-}
