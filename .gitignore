@@ -4,3 +4,7 @@ local.properties
 *.apk
 *.aab
 *.hprof
+
+# Temporary face model downloads
+mobilefacenet.zip
+model_inspect/
