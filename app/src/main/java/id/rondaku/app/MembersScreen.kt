@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.rondaku.app.data.Member
+import id.rondaku.app.face.FaceEnrollmentScreen
 import id.rondaku.app.data.RondakuDatabase
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -59,6 +60,16 @@ fun MembersScreen(
     var showEditor by remember { mutableStateOf(false) }
     var editingMember by remember { mutableStateOf<Member?>(null) }
     var pendingDelete by remember { mutableStateOf<Member?>(null) }
+    var faceMember by remember { mutableStateOf<Member?>(null) }
+
+    faceMember?.let { selectedMember ->
+        FaceEnrollmentScreen(
+            member = selectedMember,
+            db = db,
+            onClose = { faceMember = null }
+        )
+        return
+    }
 
     fun refreshMembers() {
         scope.launch {
@@ -180,6 +191,12 @@ fun MembersScreen(
                                 }
                             ) {
                                 Text("Edit")
+                            }
+
+                            TextButton(
+                                onClick = { faceMember = member }
+                            ) {
+                                Text("Daftarkan Wajah", color = Navy)
                             }
 
                             TextButton(
