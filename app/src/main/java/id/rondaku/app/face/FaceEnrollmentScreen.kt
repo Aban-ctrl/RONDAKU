@@ -1,5 +1,6 @@
 package id.rondaku.app.face
 
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -47,6 +48,9 @@ fun FaceEnrollmentScreen(
     onClose: () -> Unit
 ) {
     val context = LocalContext.current
+    var modelInfo by remember { mutableStateOf("Pemeriksaan model belum dijalankan.") }
+    var inspecting by remember { mutableStateOf(false) }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
 
@@ -241,6 +245,34 @@ fun FaceEnrollmentScreen(
         )
 
         Text("Kelompok: ${member.groupName}", color = Color.DarkGray)
+        OutlinedButton(
+            enabled = !inspecting,
+            onClick = {
+                inspecting = true
+                modelInfo = "Memeriksa model..."
+                scope.launch {
+                    modelInfo = withContext(Dispatchers.IO) {
+                        try {
+                            FaceModelInspector.inspect(context, "face_detector.tflite") +
+                                "\n\n" +
+                                FaceModelInspector.inspect(context, "face_recognizer.tflite")
+                        } catch (e: Exception) {
+                            "GAGAL: ${e.javaClass.simpleName}: ${e.message}"
+                        }
+                    }
+                    inspecting = false
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (inspecting) "MEMERIKSA MODEL..." else "PERIKSA MODEL WAJAH")
+        }
+        Text(
+            modelInfo,
+            color = Color.DarkGray,
+            fontSize = 11.sp
+        )
+
 
         if (hasPermission) {
             AndroidView(
