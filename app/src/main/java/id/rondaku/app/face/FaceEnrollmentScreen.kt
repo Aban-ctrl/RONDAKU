@@ -40,6 +40,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 @Composable
 fun FaceEnrollmentScreen(
@@ -173,7 +175,11 @@ fun FaceEnrollmentScreen(
                                         Uri.fromFile(photoFile)
                                     )
 
-                                    val faces = Tasks.await(detector.process(image))
+                                    val faces = Tasks.await(
+                                        detector.process(image),
+                                        15,
+                                        TimeUnit.SECONDS
+                                    )
 
                                     if (faces.size != 1) {
                                         throw IllegalStateException(
@@ -206,6 +212,9 @@ fun FaceEnrollmentScreen(
                             if (saved) {
                                 status = "Pendaftaran wajah berhasil disimpan."
                             }
+                        } catch (e: TimeoutException) {
+                            photoFile.delete()
+                            status = "Pemeriksaan wajah melewati batas 15 detik. Silakan coba lagi."
                         } catch (e: Exception) {
                             photoFile.delete()
                             status = e.message ?: "Pendaftaran gagal. Silakan coba lagi."
